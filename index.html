@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>生日快乐｜致最闪亮的你</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Quicksand', 'Poppins', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            background: #0a0a2a;
+            color: #fff;
+        }
+
+        /* 星空画布 */
+        #starsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 主内容区 */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* 开场动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #FFD700, #FF6B6B, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+            letter-spacing: 4px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #ddd;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 3D翻转卡片区域 */
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin: 60px 0 40px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #FFB347, #FF6B6B);
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+
+        .cards-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 280px;
+            height: 350px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(145deg, #1e1e4a, #0f0f2a);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,180,80,0.3);
+        }
+
+        .flip-card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, #2a1a3a, #1a0a2a);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            border: 1px solid #FFB347;
+        }
+
+        .flip-card-back p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #ffefcf;
+        }
+
+        /* 打字机区域 */
+        .letter-zone {
+            background: rgba(255,255,245,0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 40px;
+            margin: 50px 0;
+            border: 1px solid rgba(255,180,80,0.3);
+        }
+
+        .typewriter {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            font-family: 'Courier New', '楷体', monospace;
+            white-space: pre-wrap;
+            border-right: 3px solid #FFB347;
+            width: fit-content;
+            min-width: 200px;
+        }
+
+        /* 时间轴 */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, #FFB347, #FF6B6B);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .timeline-date {
+            width: 45%;
+            text-align: right;
+            padding-right: 30px;
+            font-weight: bold;
+            color: #FFB347;
+        }
+
+        .timeline-content {
+            width: 45%;
+            padding-left: 30px;
+            border-left: 2px solid #FFB347;
+        }
+
+
+        /* 按钮 */
+        .firework-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #FF6B6B, #FFB347);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .firework-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255,100,0,0.5);
+        }
+
+        /* 彩蛋提示 */
+        .easter-egg-hint {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            margin: 40px 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .timeline::before { left: 20px; }
+            .timeline-item { flex-direction: column; margin-left: 20px; }
+            .timeline-date { width: 100%; text-align: left; padding-left: 40px; }
+            .timeline-content { width: 100%; margin-top: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="starsCanvas"></canvas>
+
+<div class="container">
+    <div class="hero">
+        <h1>✨ 生日快乐 ✨</h1>
+        <p>致 · 全世界最会照顾人的小太阳</p >
+    </div>
+  <!-- 3D回忆卡片 -->
+<h2 class="section-title">📸 我们的时光机</h2>
+<div class="cards-grid" id="cardsGrid">
+    <!-- 卡片1 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <  我们俩第一次去丽江>
+            </div>
+            <div class="flip-card-back">
+                <p>🎈 第一次一起去丽江<br>谢谢你带我看见更大的世界</p >
+            </div>
+        </div>
+    </div>
+    <!-- 卡片2 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <  我们俩第一次去丽江>
+            </div>
+            <div class="flip-card-back">
+                <p>🍰 你陪我做不敢做的事<br>“勇敢一点，我陪着你”</p >
+            </div>
+        </div>
+    </div>
+    <!-- 卡片3 -->
+    <div class="flip-card">
+        <div class="flip-card-inner">
+            <div class="flip-card-front">
+                <  去吃你的大学饭>
+            </div>
+            <div class="flip-card-back">
+                <p>🌟 你教会我发光<br>现在我终于敢站在光里了</p >
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- 信笺区域 - 打字机效果 -->
+    <div class="letter-zone">
+        <div class="typewriter" id="typewriterText"></div>
+    </div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <button id="voiceBtn" style="background: linear-gradient(135deg, #FF6B6B, #FFB347); border: none; padding: 14px 32px; border-radius: 60px; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer;">
+        🎤 点击收听 · 我想对你说的话 🎧
+    </button>
+</div>
+
+<script>
+    const voiceBtn = document.getElementById('voiceBtn');
+    let audio = null;
+    let isPlaying = false;
+
+    voiceBtn.addEventListener('click', () => {
+        if (!audio) {
+            audio = new Audio('voice.mp3');
+        }
+        
+        if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+            voiceBtn.innerHTML = '🎤 点击收听 · 我想对你说的话 🎧';
+        } else {
+            audio.play();
+            isPlaying = true;
+            voiceBtn.innerHTML = '⏸ 暂停播放';
+        }
+    });
+</script>
+
+    <!-- 时间轴 -->
+    <h2 class="section-title">⏰ 我们的故事</h2>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-date">那天遇见你</div>
+            <div class="timeline-content">你说“你好呀”的时候，我的世界开了一扇窗</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-date">第一次带我冒险</div>
+           
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-date">华晨宇演唱会</div>
+            <div class="timeline-content">你挥着荧光棒”</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-date">今天 · 你的生日</div>
+            <div class="timeline-content">换我为你制造惊喜——这个网页，献给你💛</div>
+        </div>
+    </div>
+
+    <!-- 音乐引导 & 彩蛋触发 -->
+   <div style="text-align:center; margin: 20px 0;">
+    <p style="color:#ffcd94;">🎧 华晨宇 · 《好想爱这个世界啊》</p >
+    <!-- 方案1：直接新窗口打开 -->
+    <a href=" " target="_blank" rel="noopener noreferrer" style="color:#ffaa55; display:inline-block; margin:8px;">🎵 网易云音乐播放器（新窗口）</a >
+    <br>
+    <!-- 方案2：引导她自己搜索（备用） -->
+    <p style="font-size:12px; color:#aaa;">如果上面打不开，可以直接在网易云音乐App里搜索“好想爱这个世界啊”❤️</p >
+</div>
+    <button class="firework-btn" id="fireworkBtn">🎆 点燃生日烟花 🎆</button>
+    <div class="easter-egg-hint">✨ 隐藏彩蛋：连续点击页面10次，火星花瓣雨降临 ✨</div>
+</div>
+
+<script>
+    // ========== 星空粒子背景 ==========
+    const canvas = document.getElementById('starsCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let width, height;
+
+    function initStars() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        stars = [];
+        for(let i = 0; i < 200; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 2 + 1,
+                alpha: Math.random() * 0.8 + 0.2,
+                speed: Math.random() * 0.5 + 0.2
+            });
+        }
+        animateStars();
+    }
+
+    function animateStars() {
+        if(!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        stars.forEach(star => {
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 215, 150, ${star.alpha})`;
+            ctx.fill();
+            star.y += star.speed * 0.3;
+            if(star.y > height) star.y = 0;
+        });
+        requestAnimationFrame(animateStars);
+    }
+    window.addEventListener('resize', () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        initStars();
+    });
+    initStars();
+
+    // ========== 打字机效果 ==========
+    const letterText = `亲爱的张希怡：
+
+生日快乐！
+
+遇见你之前，我习惯躲在人群最后面。
+是你笑着拉住我的手说：“走，跟我去。”
+
+
+去尝试所有“我不敢”的事情。
+
+你像一个小太阳，
+温暖了每一个人，
+也照亮了我灰暗的世界。
+
+谢谢你教会我勇敢，
+让我知道内向不是缺点，
+但走出去能看到更美的风景。
+
+今天，我用你教会我的勇气，
+为你写下了这些字，
+做了这个网页。
+
+愿你永远发光，永远快乐，
+永远做那个带给人间温暖的小火星。
+
+——永远感谢你的朋友 曾 ❤️🔥`;
+
+    let i = 0;
+    const typewriterEl = document.getElementById('typewriterText');
+    function typeWriter() {
+        if(i < letterText.length) {
+            typewriterEl.innerHTML += letterText.charAt(i);
+            i++;
+            setTimeout(typeWriter, 40);
+        }
+    }
+    typeWriter();
+
+    // ========== 烟花特效 ==========
+    function createFirework(x, y) {
+        const colors = ['#ff0040', '#ff8000', '#ffcc00', '#ff66cc', '#ff3333'];
+        for(let i = 0; i < 60; i++) {
+            const particle = document.createElement('div');
+            particle.style.position = 'fixed';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.width = '6px';
+            particle.style.height = '6px';
+            particle.style.borderRadius = '50%';
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.pointerEvents = 'none';
+            particle.style.zIndex = '9999';
+            document.body.appendChild(particle);
+            
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 8 + 3;
+            let vx = Math.cos(angle) * velocity;
+            let vy = Math.sin(angle) * velocity;
+            let opacity = 1;
+            let life = 100;
+            
+            function animateParticle() {
+                life--;
+                if(life <= 0) {
+                    particle.remove();
+                    return;
+                }
+                opacity -= 0.02;
+                vx *= 0.98;
+                vy += 0.2;
+                const currentX = parseFloat(particle.style.left);
+                const currentY = parseFloat(particle.style.top);
+                particle.style.left = (currentX + vx) + 'px';
+                particle.style.top = (currentY + vy) + 'px';
+                particle.style.opacity = opacity;
+                requestAnimationFrame(animateParticle);
+            }
+            requestAnimationFrame(animateParticle);
+        }
+    }
+    
+    function burstRandomFireworks() {
+        for(let i = 0; i < 8; i++) {
+            setTimeout(() => {
+                const randX = Math.random() * window.innerWidth;
+                const randY = Math.random() * window.innerHeight * 0.6 + 100;
+                createFirework(randX, randY);
+            }, i * 200);
+        }
+    }
+    
+    document.getElementById('fireworkBtn').addEventListener('click', () => {
+        burstRandomFireworks();
+    });
+    
+    // 页面加载自动放烟花
+    window.addEventListener('load', () => {
+        setTimeout(burstRandomFireworks, 500);
+    });
+    
+    // ========== 火星彩蛋：连续点击10次花瓣雨 ==========
+    let clickCount = 0;
+    let timeoutReset;
+    
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.innerHTML = ['🌸','❤️','🍁','🌹','✨','🔴'][Math.floor(Math.random()*6)];
+        petal.style.position = 'fixed';
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.top = '-30px';
+        petal.style.fontSize = (20 + Math.random() * 24) + 'px';
+        petal.style.pointerEvents = 'none';
+        petal.style.zIndex = '9999';
+        petal.style.opacity = '0.8';
+        petal.style.animation = `fall ${2 + Math.random() * 2}s linear forwards`;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 4000);
+    }
+    
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = `
+        @keyframes fall {
+            0% { transform: translateY(-30px) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(styleSheet);
+    
+    document.body.addEventListener('click', (e) => {
+        clearTimeout(timeoutReset);
+        clickCount++;
+        if(clickCount >= 10) {
+            for(let i=0; i<80; i++) {
+                setTimeout(() => createPetal(), i * 30);
+            }
+            const toast = document.createElement('div');
+            toast.innerText = '🔥 火星红海 · 欢迎回家 🔥';
+            toast.style.position = 'fixed';
+            toast.style.bottom = '30px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.background = '#ff5722e0';
+            toast.style.color = 'white';
+            toast.style.padding = '8px 20px';
+            toast.style.borderRadius = '40px';
+            toast.style.zIndex = '10000';
+            toast.style.fontWeight = 'bold';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+            clickCount = 0;
+        } else {
+            timeoutReset = setTimeout(() => { clickCount = 0; }, 1500);
+        }
+    });
+    
+    // 替换名字提示（控制台友善提醒）
+    console.log("%c✨ 记得把 [她的名字] 和 [你的名字] 替换成真实姓名哦 ✨", "color: #ffaa55; font-size: 14px");
+    
+</script>
+</body>
+</html>
